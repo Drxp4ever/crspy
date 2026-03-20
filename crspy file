@@ -5,92 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRSPY Dashboard</title>
 <style>
-  body { font-family: 'Arial', sans-serif; background: #111; color: #eee; margin:0; padding:0;}
-  header { background: #1a1a1a; padding: 20px; text-align:center; font-size:24px; color:#0ff; }
-  .container { display:flex; flex-wrap: wrap; padding:20px; gap:20px; justify-content:center;}
-  .card { background: rgba(255,255,255,0.05); padding:20px; border-radius:12px; min-width:250px; flex:1; max-width:400px;}
-  h2 { color:#0ff; margin-top:0;}
-  button { padding:10px 20px; background:#0ff; color:#111; border:none; border-radius:8px; cursor:pointer; margin-top:10px;}
-  input { padding:10px; border-radius:8px; border:none; width:100%; margin-top:5px;}
-  select { padding:10px; border-radius:8px; border:none; width:100%; margin-top:5px;}
+  body { font-family: 'Arial', sans-serif; background: #111; color: #eee; margin:0; padding:0; }
+  header { background: #0a84ff; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: bold; }
+  .container { display: flex; flex-wrap: wrap; padding: 1rem; gap: 1rem; justify-content: center; }
+  .card { background: #222; border-radius: 10px; padding: 1rem; width: 250px; box-shadow: 0 0 10px #0a84ff; }
+  .card h3 { margin-top: 0; }
+  button { background: #0a84ff; color: #fff; border: none; padding: 0.5rem; margin-top: 0.5rem; border-radius: 5px; cursor: pointer; }
+  input, select { width: 100%; padding: 0.4rem; margin: 0.3rem 0; border-radius: 5px; border: none; }
+  #techwalls { background: #111; border: 1px solid #0a84ff; padding: 0.5rem; max-height: 150px; overflow-y: auto; }
 </style>
 </head>
 <body>
 
-<header>CRSPY Dashboard</header>
+<header>CRSPY V1 Dashboard</header>
 
-<div class="container" id="loginDiv">
+<div class="container">
+  <!-- User Profile -->
   <div class="card">
-    <h2>Welcome to CRSPY</h2>
-    <label>Name:</label>
+    <h3>User Profile</h3>
     <input type="text" id="username" placeholder="Enter your name">
-    <label>Profile Pic URL:</label>
-    <input type="text" id="profilePic" placeholder="Optional">
-    <button onclick="login()">Start</button>
+    <input type="text" id="bio" placeholder="Short bio / facts about you">
+    <input type="file" id="profilePic">
+    <button onclick="saveProfile()">Save Profile</button>
+    <p id="profileStatus"></p>
   </div>
-</div>
 
-<div class="container" id="dashboardDiv" style="display:none;">
+  <!-- Device Status -->
   <div class="card">
-    <h2 id="greeting">Hello, User</h2>
-    <img id="avatar" src="" alt="Profile" style="width:80px; border-radius:50%">
-    <h3>Battery</h3>
-    <p>Glasses: <span id="glassesBattery">100%</span></p>
-    <p>Left Bracelet: <span id="leftBattery">100%</span></p>
-    <p>Right Bracelet: <span id="rightBattery">100%</span></p>
-    <h3>Mode</h3>
-    <select id="modeSelect" onchange="updateMode()">
-      <option value="Study">Study</option>
-      <option value="Gaming">Gaming</option>
-      <option value="Learning">Learning</option>
-      <option value="Explore">Explore</option>
-      <option value="Productivity">Productivity</option>
+    <h3>Device Status</h3>
+    <p>Glasses Battery: <span id="glassBattery">100%</span></p>
+    <p>Bracelet Battery: <span id="braceletBattery">100%</span></p>
+    <button onclick="simulateBattery()">Simulate Battery Drain</button>
+  </div>
+
+  <!-- Bluetooth -->
+  <div class="card">
+    <h3>Bluetooth Settings</h3>
+    <select id="bluetoothDevice">
+      <option value="boneConduction">Bone Conduction Audio</option>
+      <option value="headphones">Headphones</option>
+      <option value="espBracelet">Bracelet ESP32</option>
     </select>
-    <p>Current Mode: <span id="currentMode">Study</span></p>
+    <button onclick="connectBluetooth()">Connect</button>
+    <p id="btStatus">Disconnected</p>
   </div>
 
+  <!-- Modes -->
   <div class="card">
-    <h2>Spaces / Tech Walls</h2>
-    <p>Calendar: <span id="calendarPos">Front Wall</span></p>
-    <p>Apps:</p>
-    <ul id="appsList">
-      <li>YouTube → Right</li>
-      <li>Notes → Left</li>
-      <li>Games → Behind</li>
-    </ul>
-    <button onclick="addApp()">Add App</button>
+    <h3>Modes</h3>
+    <select id="modeSelect">
+      <option value="study">Study Mode</option>
+      <option value="learning">Learning Mode</option>
+      <option value="gaming">Gaming Mode</option>
+    </select>
+    <button onclick="setMode()">Activate</button>
+    <p id="modeStatus">Inactive</p>
   </div>
 
+  <!-- Tech Walls -->
   <div class="card">
-    <h2>CRSPY Version</h2>
-    <p>V1: Operational ✅</p>
-    <p>V2: In Progress ⚡</p>
+    <h3>Tech Walls</h3>
+    <div id="techwalls">
+      <p>No tech walls yet</p>
+    </div>
+    <button onclick="addTechWall()">Add Tech Wall</button>
+  </div>
+
+  <!-- Translation Box -->
+  <div class="card">
+    <h3>Live Translation</h3>
+    <input type="text" id="speechInput" placeholder="Type or speak something">
+    <button onclick="translate()">Translate</button>
+    <div id="translationOutput"></div>
   </div>
 </div>
 
 <script>
-function login() {
-  const name = document.getElementById('username').value || 'User';
-  const pic = document.getElementById('profilePic').value || 'https://via.placeholder.com/80';
-  document.getElementById('greeting').innerText = `Hello, ${name}`;
-  document.getElementById('avatar').src = pic;
-  document.getElementById('loginDiv').style.display = 'none';
-  document.getElementById('dashboardDiv').style.display = 'flex';
+// User profile
+function saveProfile() {
+  const name = document.getElementById('username').value;
+  const bio = document.getElementById('bio').value;
+  document.getElementById('profileStatus').innerText = `Profile saved: ${name}, ${bio}`;
 }
 
-function updateMode() {
+// Simulate battery
+let glassBattery = 100;
+let braceletBattery = 100;
+function simulateBattery() {
+  glassBattery -= Math.floor(Math.random() * 10);
+  braceletBattery -= Math.floor(Math.random() * 15);
+  if(glassBattery < 0) glassBattery = 0;
+  if(braceletBattery < 0) braceletBattery = 0;
+  document.getElementById('glassBattery').innerText = glassBattery + '%';
+  document.getElementById('braceletBattery').innerText = braceletBattery + '%';
+}
+
+// Bluetooth
+function connectBluetooth() {
+  const device = document.getElementById('bluetoothDevice').value;
+  document.getElementById('btStatus').innerText = `${device} connected`;
+}
+
+// Modes
+function setMode() {
   const mode = document.getElementById('modeSelect').value;
-  document.getElementById('currentMode').innerText = mode;
+  document.getElementById('modeStatus').innerText = `${mode} activated`;
 }
 
-function addApp() {
-  const appName = prompt('App Name:');
-  const position = prompt('Position (Front/Left/Right/Behind/Above):');
-  if(appName && position){
-    const li = document.createElement('li');
-    li.innerText = `${appName} → ${position}`;
-    document.getElementById('appsList').appendChild(li);
-  }
+// Tech Walls
+let wallCount = 0;
+function addTechWall() {
+  wallCount++;
+  const div = document.getElementById('techwalls');
+  const p = document.createElement('p');
+  p.innerText = `Tech Wall ${wallCount} - position X,Y,Z simulated`;
+  div.appendChild(p);
+}
+
+// Live Translation (simulation)
+function translate() {
+  const text = document.getElementById('speechInput').value;
+  const output = document.getElementById('translationOutput');
+  output.innerText = `Translated (simulated) → ${text.split('').reverse().join('')}`;
 }
 </script>
 
